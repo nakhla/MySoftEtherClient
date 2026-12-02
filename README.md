@@ -6,6 +6,9 @@ By Magdi Nakhla, https://github.com/nakhla. A simple Linux desktop app to instal
 
 A small Python/Tkinter desktop GUI for local SoftEther vpnclient/vpncmd. Profiles stay in SoftEther. Python 3.10+; no pip dependencies. The GUI and installer run as your normal desktop user. Optional service/network actions request administrator authorization separately through pkexec/polkit.
 
+![App Screenshot](https://i.imgur.com/xPmnCIh.png)
+![App_Settings Screenshot](https://i.imgur.com/0LJST5N.png)
+
 ## Run or upgrade
 
 Extract this ZIP into a new folder, then run:
