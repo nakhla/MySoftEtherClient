@@ -1,13 +1,12 @@
 # My SoftEther Client, 1.41
 
-By Magdi Nakhla, https://github.com/nakhla. A simple Linux desktop app to install, set up and use the SoftEther VPN Client.
-
-(The rest of this file describes the app in detail.)
-
+A simple Linux desktop app to install, set up and use the SoftEther VPN Client.
 A small Python/Tkinter desktop GUI for local SoftEther vpnclient/vpncmd. Profiles stay in SoftEther. Python 3.10+; no pip dependencies. The GUI and installer run as your normal desktop user. Optional service/network actions request administrator authorization separately through pkexec/polkit.
 
-![App Screenshot](https://i.imgur.com/xPmnCIh.png)
+![App Screenshot](https://i.imgur.com/IfDsrwW.png)
 ![App_Settings Screenshot](https://i.imgur.com/0LJST5N.png)
+
+By Magdi Nakhla, https://github.com/nakhla. 
 
 ## Run or upgrade
 
