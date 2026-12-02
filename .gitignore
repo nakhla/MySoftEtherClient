@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+vpn_config
+settings.json
