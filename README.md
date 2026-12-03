@@ -1,12 +1,11 @@
 # My SoftEther Client, 1.41
 
-A simple Linux desktop app to install, set up and use the SoftEther VPN Client.
-A small Python/Tkinter desktop GUI for local SoftEther vpnclient/vpncmd. Profiles stay in SoftEther. Python 3.10+; no pip dependencies. The GUI and installer run as your normal desktop user. Optional service/network actions request administrator authorization separately through pkexec/polkit.
+A small Python/Tkinter desktop app to install, set up and use the SoftEther VPN Client on Linux. Profiles stay in SoftEther. Python 3.10+, no pip dependencies. The GUI and installer run as your normal user; service and network actions ask for administrator authorization through pkexec/polkit.
 
 ![App Screenshot](https://i.imgur.com/IfDsrwW.png)
 ![App_Settings Screenshot](https://i.imgur.com/0LJST5N.png)
 
-By Magdi Nakhla, https://github.com/nakhla. 
+By Magdi Nakhla, https://github.com/nakhla
 
 ## Run or upgrade
 
@@ -26,9 +25,9 @@ python3 install.py
 
 Then launch My SoftEther Client from your application menu or ~/.local/bin/softether-gui. No administrator permission is requested by this installer. Uninstall from the extracted source folder with `python3 install.py --uninstall`. SoftEther profiles and GUI settings are retained.
 
-## First-time setup (replaces setup-client.sh and the vpn_config file)
+## First-time setup
 
-No shell scripts and no `vpn_config` file. Every Settings option lives in one place: **Settings**, with three tabs (**SoftEther client**, **Adapters**, **Network**).
+Every option lives in **Settings**, with three tabs (**SoftEther client**, **Adapters**, **Network**).
 
 1. Open **Settings > SoftEther client** and click **Download official 4.44 and install** (or **Install from file...** with a `softether-vpnclient-...-linux-...tar.gz` you downloaded, for other CPUs).
 2. Read and agree to the SoftEther license (it is required by SoftEther before use), then approve the administrator dialog. The app puts the client in `/opt/softether-vpnclient/vpnclient`, owned by root, not writable by anyone else, with no setuid files. That is exactly what Start/Stop service and the routing need.
@@ -48,29 +47,29 @@ What the installer does and does not do:
 - **Uninstall...** stops the service and removes `/opt/softether-vpnclient`, including every profile stored in it. It is refused while network changes are active.
 - Already have SoftEther somewhere else? Set it under **Existing folder** in the SoftEther client tab. Start/Stop service then require that folder to be root-owned.
 
-## Removing things (replaces remove-client.sh)
+## Removing things
 
 **Delete** removes a profile. **Settings > Adapters > Delete selected** removes a virtual adapter (refused while a profile uses it). **Settings > SoftEther client > Uninstall...** removes the client and its profiles. **Stop service** stops the local client. Restore network first if routes are active.
 
-Settings are saved in `~/.config/softether-gui/`; only the SoftEther folder and the automation switch are stored. Old `vpn_config` values in an older settings file are ignored.
+Settings are saved in `~/.config/softether-gui/` (only the SoftEther folder and the automation switch).
 
 For safety, automated routing supports one simple IPv4 default route, a profile whose server resolves to exactly one IPv4 address, a clean adapter without another DHCP client, and no different existing host route for that server. Multiple default routes, policy routing, multi-address/dynamic VPN servers and adapters managed by another DHCP client need administrator setup instead. Do not add passwordless sudo rules, setuid this app, or run the GUI as root. If your administrator already manages the service with systemd, keep using that setup.
 
 ### What network automation does
 
-It follows your script's IPv4 full-tunnel intent with safety changes:
+IPv4 full-tunnel setup, step by step:
 
 - Wait for Connected, up to 45 seconds. No DHCP while the VPN is still connecting. If route setup fails, the VPN session stays connected: use **Set routes** to retry or **Disconnect**.
 - Validate the selected profile, adapter, server IP and current gateway.
-- Find the original physical IPv4 default route before changing anything (if an earlier terminal script already removed it, it is rebuilt from the gateway of the pinned server route) and save it in a root-owned recovery journal under /run. Leftover dhclient processes on the VPN adapter are stopped, and an identical leftover server route is reused.
+- Find the original physical IPv4 default route before changing anything and save it in a root-owned recovery journal under /run. Leftover dhclient processes on the VPN adapter are stopped, and an identical leftover server route is reused.
 - Add the VPN server's /32 route through the original gateway BEFORE running DHCP, so the control connection stays reachable.
-- Run bounded IPv4 dhclient acquisition on the VPN adapter (up to 3 tries), with separate PID/lease files. Unlike the script, it does not launch dhclient twice.
+- Run bounded IPv4 dhclient acquisition on the VPN adapter (up to 3 tries), with separate PID/lease files.
 - Only remove the physical IPv4 default route after DHCP has installed a VPN default route.
 - On failure, attempt to restore the physical default, release the VPN lease and remove the added server route. Report incomplete recovery and retain the journal for retry.
 - After the routes are set it checks the route table, that the kernel sends internet traffic via the VPN adapter, and that a TCP connection succeeds through it (four targets, retried). Different exit IPs are reported as a note, not an error.
-- Disconnect/Restore network reverses these changes. If there is no journal (routes set by the old scripts, or a crash) they remove the VPN default route and server pin and rebuild the default route. Only one network setup across local app users is allowed at a time.
+- Disconnect/Restore network reverses these changes. If there is no journal (for example after a crash) they remove the VPN default route and server pin and rebuild the default route. Only one network setup across local app users is allowed at a time.
 
-DNS is handled by your system's dhclient hooks and is NOT independently verified. No sysctl or ip_forward setting is changed: the supplied script contains no such command. **IPv6 is unchanged and may use your normal internet connection. This is not a privacy leak-prevention tool or a kill switch.** A dropped session is not automatically recovered. Closing the app does not restore networking or stop the session; it warns if recovery is pending. Reopen it and use Restore network. A crash can leave changes active until recovery or reboot. Journals are under /run and do not survive reboot. NetworkManager or other network services can change routes concurrently; use this mode only on the simple setup described above.
+DNS is handled by your system's dhclient hooks and is not independently verified. No sysctl or ip_forward setting is changed. **IPv6 is unchanged and may use your normal internet connection. This is not a privacy leak-prevention tool or a kill switch.** A dropped session is not automatically recovered. Closing the app does not restore networking or stop the session; it warns if recovery is pending. Reopen it and use Restore network. A crash can leave changes active until recovery or reboot. Journals are under /run and do not survive reboot. NetworkManager or other network services can change routes concurrently; use this mode only on the simple setup described above.
 
 ## Profile management
 
@@ -93,29 +92,29 @@ Passwords go to vpncmd through stdin, not process arguments or temporary files. 
 - Network recovery incomplete: keep the session/app open, retry Restore network, and preserve the full error for your admin. The journal is deliberately retained. Do not delete it merely to bypass the warning.
 - Creating a virtual adapter fails: the background service may lack TAP/kernel capabilities. A usable Linux TAP adapter still requires administrator setup.
 
-## Tests and limits
+## Tests and status
 
 ```sh
 python3 -m unittest -v
 ```
 
-90 automated tests, including the original 16, cover profile validation/CRUD safeguards, password transport, privilege argv, profile/adapter/IP checks, DHCP ordering, rollback, journal retention and recovery. Privileged route/DHCP orchestration tests use controlled command doubles. In addition, 1.2.3 was exercised on a real Linux kernel with ISC dhclient and a dnsmasq DHCP server in network namespaces: clean connect/restore, NetworkManager-style metrics, leftover state from vpn-connect.sh, lost journal, slow DHCP, blocked 1.1.1.1, multiple exit IPs and a tunnel that passes no traffic.
+90 automated tests cover profile validation and CRUD, password transport, privilege argv, DHCP ordering, rollback, and journal retention and recovery. Route/DHCP tests use command doubles; version 1.2.3 was also exercised in Linux network namespaces with ISC dhclient and dnsmasq (clean connect/restore, lost journal, slow DHCP, blocked traffic).
 
-Real SoftEther 4.41 build 9787 and 4.44 build 9807 (English), Linux x86-64: revision checked profile create/list/read/edit/delete and missing-adapter connection errors against an actual local service. Main UI and Service/Network form visually inspected under a virtual desktop. Per-user install/launch and source ZIP checks performed.
+Profile management was checked against real SoftEther 4.41 and 4.44 (English), Linux x86-64. Connect, full-tunnel routes and restore were tested on a real machine by the author and work.
 
-**Not verified in this environment:** desktop polkit authorization success as root, actual privileged start/stop, a kernel TAP device, DHCP lease, route changes on a real host, DNS recovery or successful tunnel/data traffic. The environment cannot grant those privileges and no real VPN server credentials were provided. These paths need testing on your Linux machine before relying on them. This is an unsigned source test release, not a certified production VPN client.
+Still not covered: DNS recovery and IPv6 are not verified, and there is no kill switch. This is an unsigned source release, not a certified production VPN client.
 
 ## العربية المختصرة
 
 - فك الضغط وشغّل `sh run.sh`. للتثبيت أو التحديث للمستخدم الحالي: `python3 install.py`.
 - الواجهة تفضل بحساب المستخدم العادي. لا تشغّلها بـ sudo. صلاحيات الأدمن مطلوبة فقط عند تشغيل/إيقاف الخدمة أو تغيير الشبكة، من نافذة النظام.
-- لا حاجة لأي سكربت أو ملف vpn_config. أول مرة: افتح Settings ثم SoftEther client واضغط Download official 4.44 and install، وافق على الرخصة، ووافق على نافذة صلاحيات المدير. التطبيق يثبّت العميل في `/opt/softether-vpnclient` بملكية root وصلاحيات آمنة. كل الإعدادات في Settings فقط.
-- من تبويب Adapters: Create adapter / Delete selected. Check setup يفحص النظام. Uninstall يزيل العميل. New profile ينشئ الاتصال. هذا يغني عن setup-client.sh وremove-client.sh.
+- أول مرة: افتح Settings ثم SoftEther client واضغط Download official 4.44 and install، وافق على الرخصة، ووافق على نافذة صلاحيات المدير. التطبيق يثبّت العميل في `/opt/softether-vpnclient` بملكية root وصلاحيات آمنة. كل الإعدادات في Settings فقط.
+- من تبويب Adapters: Create adapter / Delete selected. Check setup يفحص النظام. Uninstall يزيل العميل. New profile ينشئ الاتصال.
 - اضغط Start service إذا الخدمة غير متاحة. لو SoftEther موجود داخل مجلد المستخدم، يلزم تثبيت إداري آمن له أولًا لاستخدام زر تشغيل الخدمة.
 - إعداد DHCP والمسارات اختياري ومقفول افتراضيًا. فعّله من Settings ثم تبويب Network. يعمل لكل البروفايلات، والسيرفر والبوابة والمحول بتتحدد تلقائيًا.
-- استخدم Disconnect أو Restore network لاسترجاع الشبكة قبل إغلاق التطبيق. لا تشغّل السكربت القديم مع إعداد الشبكة الجديد.
+- استخدم Disconnect أو Restore network لاسترجاع الشبكة قبل إغلاق التطبيق.
 - IPv6 لا يتغير، ولا يوجد kill switch. حالة Connected لا تعني أن مرور البيانات أو DNS تم اختباره.
-- إدارة البروفايلات اتجربت على SoftEther حقيقي. الاتصال الفعلي وإعداد DHCP والمسارات بصلاحيات الأدمن محتاجين تجربة على جهازك.
+- اتجرّب على SoftEther حقيقي وعلى جهاز فعلي: الاتصال وإعداد المسارات والاسترجاع شغالين.
 
 ## Sources
 
